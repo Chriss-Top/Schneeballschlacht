@@ -14,7 +14,10 @@ Jeder startet mit 100 Schnee. Was beim Bauen übrig bleibt, reicht für größer
 
 - **1 Spieler** – gegen den Schneemann (wird mit jedem Wurf etwas genauer).
 - **2 Spieler** – Rot gegen Blau an einem Gerät.
-- **Team** – Rot und Grün zusammen gegen den Schneemann. Das Team baut eine gemeinsame Burg mit 130 Schnee, die beiden werfen abwechselnd. Trifft der Schneemann eines der beiden Gesichter, gewinnt er.
+- **Team** – Rot und Grün zusammen gegen Schneemann und Schneefrau. Jede Seite baut eine gemeinsame Burg mit 130 Schnee, abwechselnd wirft immer eine Figur. Wer im Gesicht getroffen wird, scheidet aus. Gewonnen hat, wer **beide** Gegner getroffen hat.
+  - **Superschneeball (100 Schnee, nur fürs Team):** Trifft er die Burg der Schneeleute, ist die ganze Burg sofort kaputt – und sie können danach keine neue mehr bauen. Ins Gesicht platscht er nicht, er fliegt einfach durch.
+
+Der Computer repariert sonst ab und zu kaputte Teile seiner Burg, statt zu werfen.
 
 Ansagen per Sprachausgabe, Ton abschaltbar.
 
@@ -25,6 +28,7 @@ Ansagen per Sprachausgabe, Ton abschaltbar.
 | ← → ↑ ↓ | Wurfbahn verschieben (weiter/kürzer, höher/flacher) |
 | Leertaste | werfen |
 | 1 2 3 | Schneeballgröße |
+| 4 | Superschneeball (Team-Modus) |
 | Esc | Zielen abbrechen |
 | Enter | Bauen fertig |
 | Z / Rücktaste | letzten Block zurücknehmen |
