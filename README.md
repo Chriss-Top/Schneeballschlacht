@@ -8,7 +8,28 @@ Ein winterliches Browserspiel für Kinder bis ca. 7 Jahre.
 
 Jeder startet mit 100 Schnee. Was beim Bauen übrig bleibt, reicht für größere Schneebälle (mittel 5, groß 10). Kleine Schneebälle sind immer gratis.
 
-Modi: 1 Spieler gegen den Schneemann (wird mit jedem Wurf etwas genauer) oder 2 Spieler an einem Gerät. Ansagen per Sprachausgabe, Ton abschaltbar.
+**Neuen Schnee sammeln:** Über der Mitte schweben Schneesterne (+10, goldene +20). Wer sie mit einem Schneeball trifft, bekommt den Schnee. Oder man schaufelt statt zu werfen (Schaufel-Knopf, +8) – dann ist der andere dran.
+
+## Modi
+
+- **1 Spieler** – gegen den Schneemann (wird mit jedem Wurf etwas genauer).
+- **2 Spieler** – Rot gegen Blau an einem Gerät.
+- **Team** – Rot und Grün zusammen gegen den Schneemann. Das Team baut eine gemeinsame Burg mit 130 Schnee, die beiden werfen abwechselnd. Trifft der Schneemann eines der beiden Gesichter, gewinnt er.
+
+Ansagen per Sprachausgabe, Ton abschaltbar.
+
+## Tastatur (Computer)
+
+| Taste | Wirkung |
+|---|---|
+| ← → ↑ ↓ | Wurfbahn verschieben (weiter/kürzer, höher/flacher) |
+| Leertaste | werfen |
+| 1 2 3 | Schneeballgröße |
+| Esc | Zielen abbrechen |
+| Enter | Bauen fertig |
+| Z / Rücktaste | letzten Block zurücknehmen |
+
+Die Wurfbahn jeder Figur wird gemerkt, so kann man beim nächsten Wurf genau nachjustieren.
 
 ## Starten
 
