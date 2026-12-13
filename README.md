@@ -13,3 +13,16 @@ Modi: 1 Spieler gegen den Schneemann (wird mit jedem Wurf etwas genauer) oder 2 
 ## Starten
 
 `index.html` im Browser öffnen – keine Installation nötig. Die Physik-Engine [Matter.js](https://brm.io/matter-js/) 0.20.0 (MIT) liegt in `lib/`.
+
+## Online spielen (GitHub Pages)
+
+Einmalig einschalten: im Repository unter **Settings → Pages** bei *Source* „Deploy from a branch“ wählen, den Branch `claude/ecstatic-maxwell-4ip2rb` und den Ordner `/ (root)` auswählen und speichern. Nach ein bis zwei Minuten läuft das Spiel unter
+
+https://chriss-top.github.io/schneeballschlacht/
+
+## Auf dem Tablet wie eine App
+
+- **iPad (Safari):** Seite öffnen → Teilen-Symbol → „Zum Home-Bildschirm“.
+- **Android (Chrome):** Seite öffnen → Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
+
+Danach startet das Spiel vom Home-Bildschirm im Vollbild ohne Browserleiste. Am besten quer halten. Beim ersten Start muss das Tablet online sein, auch damit die Schrift geladen wird.
