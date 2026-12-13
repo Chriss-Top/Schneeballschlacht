@@ -39,7 +39,7 @@ Die Wurfbahn jeder Figur wird gemerkt, so kann man beim nächsten Wurf genau nac
 
 Einmalig einschalten: im Repository unter **Settings → Pages** bei *Source* „Deploy from a branch“ wählen, den Branch `claude/ecstatic-maxwell-4ip2rb` und den Ordner `/ (root)` auswählen und speichern. Nach ein bis zwei Minuten läuft das Spiel unter
 
-https://chriss-top.github.io/schneeballschlacht/
+https://chriss-top.github.io/Schneeballschlacht/
 
 ## Auf dem Tablet wie eine App
 
