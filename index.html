@@ -88,6 +88,8 @@ kbd{display:inline-block;min-width:22px;padding:0 5px;margin:0 1px;border-radius
 #rot svg{width:30px;height:30px}
 .tool .ic.ice rect,.tool .ic.ice polygon{fill:#dff3ff;stroke:#5aa7d6}
 #tray.many{gap:4px}#tray.many .tool{width:clamp(40px,calc((100vw - 190px)/15),62px)}#tray.many .tool .ic{width:min(40px,80%)}#tray.many .tool .c{font-size:13px}
+.tool.thunder{background:#efeaff;border-color:#a99bf0;box-shadow:0 4px 0 #7f6fd6}.tool.thunder .c{color:#4a3c9c}.tool .ic.tb *{stroke-width:1.5}.tool .ic.tb circle{fill:#4a3c9c;stroke:#2c2270}.tool .ic.tb path{fill:#ffd23f;stroke:#b07d00}
+.keys.thunder{display:flex;align-items:center;gap:4px;font-size:16px;background:#fffbe6}.keys .bolt{width:22px;height:22px}
 #lvl{font-weight:800;font-size:15px;background:rgba(255,255,255,.92);border-radius:12px;padding:2px 10px;color:#1b5fa8;box-shadow:0 3px 0 rgba(22,50,79,.12);white-space:nowrap}
 #levels .card{width:min(860px,100%)}
 #lvGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:8px 0 14px}
@@ -199,8 +201,11 @@ const SH=[
 ];
 const SHM=Object.fromEntries(SH.map(s=>[s.id,s]));
 // the last one is the team-only super snowball: it wrecks the whole snowmen castle but never splats a face
-const BALLS=[{r:14,cost:0},{r:20,cost:5},{r:28,cost:10},{r:34,cost:100,mega:true}];
+// thunder ball (team only, costs 1): wrecks the castle, then thunders into a face; Space in flight shoots 10er/100er balls out of it
+const BALLS=[{r:14,cost:0},{r:20,cost:5},{r:28,cost:10},{r:34,cost:100,mega:true,team:true},{r:24,cost:1,thunder:true,team:true}];
+const THUNDERSHOTS=5;
 const megaOK=()=>mode===3&&cur===0;
+const ballOK=(b,q)=>b.cost<=q.snow&&(!b.team||megaOK());
 const COL={
   red:{main:'#e5484d',dark:'#b42a30',light:'#ffe0e0',zone:'rgba(229,72,77,.09)',line:'rgba(229,72,77,.6)'},
   blue:{main:'#2f7be0',dark:'#1c55a6',light:'#dcebff',zone:'rgba(47,123,224,.09)',line:'rgba(47,123,224,.6)'},
@@ -271,6 +276,8 @@ const PAT2=[
 const FLAKE='<svg viewBox="0 0 24 24" class="fl"><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></g></svg>';
 const CHECK='<svg viewBox="0 0 30 30"><path d="M6 16l6 6L24 8" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const UNDO='<svg viewBox="0 0 48 48" class="ic"><path d="M14 20h16a9 9 0 0 1 0 18H20"/><path d="M20 12l-8 8 8 8"/></svg>';
+const BOLT='<svg viewBox="0 0 24 24" class="bolt"><path d="M13 2 4 14h7l-2 8 9-12h-7z" fill="#ffd23f" stroke="#b07d00" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const BOLTBALL='<svg viewBox="0 0 48 48" class="ic tb"><circle cx="24" cy="24" r="17" fill="#4a3c9c" stroke="#2c2270"/><path d="M26 10 16 26h7l-3 12 11-17h-7z" fill="#ffd23f" stroke="#b07d00" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 const SHOVEL='<svg viewBox="0 0 48 48" class="ic"><path d="M33 6l-10 18"/><path d="M28 6h10"/><path d="M15 21l13 7-5 9c-3 5-11 2-12-3z"/></svg>';
 
 const $=id=>document.getElementById(id);
@@ -281,7 +288,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- state ---------- */
 let cw=0,ch=0,dpr=1,sc=1,ox=0,oy=0;
-let eng=null,blocks=[],chars=[],ball=null,crumbs=[],dying=[],parts=[],hist=[],stars=[],got=[],solid=[],gondolas=[];
+let eng=null,blocks=[],chars=[],ball=null,subs=[],flashT=-9999,shakeT=-9999,crumbs=[],dying=[],parts=[],hist=[],stars=[],got=[],solid=[],gondolas=[];
 let phase='menu',mode=1,cur=0,sel=0,busy=false,won=false,simT=0,throwT=0,round=0,starter=0,tok=0;
 let P=[];
 let drag=null,aim=null,hintBuild=false,lastSnd=0,kbUsed=false,boom=-1,pauseT=0,hold=false;
@@ -316,6 +323,8 @@ const sfx={
   turn(){tone(880,.1,{v:.1,type:'triangle'});tone(1175,.14,{at:.09,v:.1,type:'triangle'})},
   ding(){[1319,1760,2349].forEach((f,i)=>tone(f,.3,{at:i*.07,type:'sine',v:.14}))},
   dig(){for(let i=0;i<3;i++)noise(.12,{type:'bandpass',f:900,q:1.2,v:.3,at:i*.25})},
+  zap(){noise(.25,{type:'highpass',f:2500,v:.25});tone(1400,.3,{type:'sawtooth',to:200,v:.08});tone(90,.4,{to:50,v:.25,at:.05})},
+  shoot(){tone(300,.12,{type:'square',to:900,v:.08});noise(.15,{type:'bandpass',f:1500,q:1,v:.3})},
   boom(){noise(.9,{f:3000,to:120,v:.6});tone(110,.7,{to:40,v:.35});tone(70,.9,{to:30,v:.3,at:.05})}
 };
 function speak(t){if(muted)return;try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1;u.pitch=1.15;s.speak(u)}catch(e){}}
@@ -371,7 +380,7 @@ function newWorld(lay){
     body.c=head.c=c;Composite.add(eng.world,[body,head]);chars.push(c);
   }));
   Events.on(eng,'collisionStart',onCol);
-  blocks=[];crumbs=[];dying=[];parts=[];hist=[];stars=[];got=[];ball=null;simT=0;
+  blocks=[];crumbs=[];dying=[];parts=[];hist=[];stars=[];got=[];ball=null;subs=[];simT=0;
   moveGondolas();
 }
 function moveGondolas(){
@@ -439,19 +448,53 @@ function collect(s,side){
 function onCol(e){
   for(const pr of e.pairs){
     const a=pr.bodyA.parent,b=pr.bodyB.parent;
-    if(ball&&(a===ball||b===ball)){
-      const o=a===ball?b:a;
-      if(o.label==='star'){if(!o.taken){o.taken=true;got.push([o,ball.side])}continue}
-      if(ball.mega){if(o.shape&&o.owner!==ball.side&&boom<0&&!ball.splat){boom=o.owner;ball.splat=true}continue}
-      if(!won&&o.label==='head'&&o.c.side!==ball.side&&!o.c.out&&!ball.splat){hitChar(ball.c,o.c);continue}
-      if(!ball.hit){ball.hit=true;const v=Math.min(1,ball.speed/18);if(v>.2)((o.label==='infra'||o.label==='gondola')?sfx.clank:sfx.thud)(.4+v*.6)}
-    }
+    const bl=a.label==='ball'?a:b.label==='ball'?b:null;
+    if(bl&&ballHit(bl,bl===a?b:a))continue;
     if(phase!=='throw'||a.isSensor||b.isSensor)continue;
     const n=pr.collision.normal,vn=Math.abs((a.velocity.x-b.velocity.x)*n.x+(a.velocity.y-b.velocity.y)*n.y);
     if(vn<2.5)continue;
     hurt(a,b,vn);hurt(b,a,vn);
     if(vn>5&&(a.shape||b.shape)&&simT-lastSnd>90){lastSnd=simT;sfx.thud(Math.min(1,vn/14)*.6)}
   }
+}
+function ballHit(bl,o){
+  if(o.label==='star'){if(!o.taken){o.taken=true;got.push([o,bl.side])}return true}
+  if(bl.mega){if(o.shape&&o.owner!==bl.side&&boom<0&&!bl.splat){boom=o.owner;bl.splat=true}return true}
+  if(bl.thunder&&o.shape&&o.owner!==bl.side){if(boom<0&&!bl.lock)boom=o.owner;lockOn(bl);return true}
+  // touching anything on the snowmen's half also blows up their castle and starts the dive
+  if(bl.thunder&&!bl.lock&&(bl.position.x-W/2)*(bl.side?-1:1)>0&&o.label!=='head'){if(boom<0&&blocks.some(b=>b.owner!==bl.side))boom=1-bl.side;lockOn(bl);return true}
+  if(!won&&o.label==='head'&&o.c.side!==bl.side&&!o.c.out&&!bl.splat){hitChar(bl,o.c);return true}
+  if(!bl.hit){bl.hit=true;const v=Math.min(1,bl.speed/18);if(v>.2)((o.label==='infra'||o.label==='gondola')?sfx.clank:sfx.thud)(.4+v*.6)}
+  return false;
+}
+// the thunder ball stops caring about obstacles and heads for the nearest face
+function lockOn(bl){
+  if(bl.lock)return;bl.lock=true;bl.hit=false;
+  bl.collisionFilter.mask=CAT.C[1-bl.side]|CAT.STAR;
+  sfx.zap();flashT=simT;
+}
+function steerThunder(){
+  const bl=ball;if(!bl||!bl.thunder||bl.splat||won)return;
+  const en=alive(1-bl.side);
+  if(!bl.lock){const f=bl.side?-1:1;if(!blocks.some(b=>b.owner!==bl.side)&&(bl.position.x-W/2)*f>0&&bl.velocity.y>0)lockOn(bl);else return}
+  if(!en.length)return;
+  const t=en.reduce((m,c)=>Math.hypot(c.head.position.x-bl.position.x,c.head.position.y-bl.position.y)<Math.hypot(m.head.position.x-bl.position.x,m.head.position.y-bl.position.y)?c:m);
+  const dx=t.head.position.x-bl.position.x,dy=t.head.position.y-bl.position.y,l=Math.hypot(dx,dy)||1,v=24;
+  Body.setVelocity(bl,{x:bl.velocity.x*.7+dx/l*v*.3,y:bl.velocity.y*.7+dy/l*v*.3-GSTEP});
+  if(Math.round(simT/STEP)%3===0)parts.push({t:'spark',x:bl.position.x,y:bl.position.y,vx:rnd(-2,2),vy:rnd(-2,2),r:rnd(3,6),g:0,life:0,max:.5,c:'#ffe066'});
+}
+// Space while the thunder ball flies: a 10er or 100er ball shoots out of it
+function shootSub(){
+  const bl=ball,q=P[cur];
+  if(!bl||!bl.thunder||bl.splat||bl.shots<=0){sfx.nope();return}
+  bl.shots--;
+  const bs=BALLS[q.sub||2],v=bl.velocity,l=Math.hypot(v.x,v.y)||1,sp=Math.max(16,l+8);
+  const sb=Bodies.circle(bl.position.x+v.x/l*(bl.r+bs.r+4),bl.position.y+v.y/l*(bl.r+bs.r+4),bs.r,{density:.004,restitution:.15,friction:.3,frictionAir:0,label:'ball',
+    collisionFilter:{category:CAT.BALL,mask:CAT.G|CAT.B[1-cur]|(bs.mega?0:CAT.C[1-cur])|CAT.STAR}});
+  sb.side=cur;sb.c=bl.c;sb.r=bs.r;sb.mega=!!bs.mega;sb.t0=simT;
+  Composite.add(eng.world,sb);Body.setVelocity(sb,{x:v.x/l*sp,y:v.y/l*sp+1});subs.push(sb);
+  for(let i=0;i<8;i++)parts.push({t:'spark',x:bl.position.x,y:bl.position.y,vx:rnd(-3,3),vy:rnd(-3,3),r:rnd(2,5),g:0,life:0,max:.4,c:'#ffe066'});
+  sfx.shoot();updTray();
 }
 function megaBoom(side){
   boom=-1;
@@ -515,7 +558,7 @@ function kbAim(c){
 function turnStart(){
   if(won||phase!=='throw')return;
   busy=false;aim=null;sel=P[cur].sel||0;
-  while(sel>0&&(BALLS[sel].cost>P[cur].snow||BALLS[sel].mega&&!megaOK()))sel--;
+  while(sel>0&&!ballOK(BALLS[sel],P[cur]))sel--;
   const q=P[cur],c=act(cur);
   if(q.ai){showBanner(c.say+' ist dran',c.col);speak(c.say+' ist dran!');const t=tok;setTimeout(()=>{if(t===tok)aiTurn()},1500)}
   else{showBanner(c.name+' ist dran!',c.col);speak(c.name+' ist dran!');if(kbUsed)aim=kbAim(c)}
@@ -523,11 +566,12 @@ function turnStart(){
 }
 function throwBall(vx,vy){
   const p=cur,bs=BALLS[sel],c=act(p);
-  if(bs.cost>P[p].snow||bs.mega&&!megaOK()){sel=0;return}
+  if(!ballOK(bs,P[p])){sel=0;return}
   P[p].snow-=bs.cost;
   const L=launch(c);
   ball=Bodies.circle(L.x,L.y,bs.r,{density:.004,restitution:.15,friction:.3,frictionAir:0,label:'ball',collisionFilter:{category:CAT.BALL,mask:CAT.G|CAT.B[1-p]|(bs.mega?0:CAT.C[1-p])|CAT.STAR}});
   ball.side=p;ball.c=c;ball.r=bs.r;ball.mega=!!bs.mega;if(ball.mega){speak('Superschneeball!');sel=P[p].sel=0}
+  ball.thunder=!!bs.thunder;if(ball.thunder){ball.shots=THUNDERSHOTS;speak('Donnerball!');sfx.zap();if(!P[p].sub)P[p].sub=2}
   Composite.add(eng.world,ball);Body.setVelocity(ball,{x:vx,y:vy});
   if(!P[p].ai)c.last={vx,vy};
   throwT=simT;busy=true;c.trail=[];c.hint=false;aim=null;c.throwT=simT;
@@ -543,15 +587,17 @@ function dig(){
 }
 function endTurn(){
   if(ball){puff(ball.position.x,ball.position.y,ball.area);Composite.remove(eng.world,ball);ball=null}
+  for(const sb of subs){puff(sb.position.x,sb.position.y,sb.area);Composite.remove(eng.world,sb)}subs=[];
   const q=P[cur];do{q.mi=(q.mi+1)%q.mem.length}while(q.mem[q.mi].out);
   {const o=P[1-cur];while(o.mem[o.mi].out)o.mi=(o.mi+1)%o.mem.length}
   if(stars.length<(level>=3?3:2)&&Math.random()<.6)spawnStar();
   busy=false;hold=false;cur=1-cur;turnStart();
 }
 // a face was hit: that one is out. The side whose faces are all splatted loses.
-function hitChar(c,hitC){
-  hitC.out=true;hitC.state='hit';ball.splat=true;
+function hitChar(bl,hitC){
+  const c=bl.c;hitC.out=true;hitC.state='hit';bl.splat=true;
   const h=hitC.head.position;splat(h.x,h.y);sfx.splat();
+  if(bl.thunder){splat(h.x,h.y);sfx.boom();flashT=simT;shakeT=simT}
   if(!alive(hitC.side).length){win(c,hitC);return}
   pauseT=simT+1800;
   showBanner('Treffer! Noch einer!',c.col);speak('Treffer! '+hitC.say+' ist getroffen. Noch einer!');
@@ -689,16 +735,18 @@ function step(){
   if(crumbs.length)crumbs=crumbs.filter(c=>{if(simT-c.t0>2200){Composite.remove(eng.world,c);puff(c.position.x,c.position.y,250);return false}return true});
   // blocks that fell into the ravine or off the world disappear
   for(const b of blocks)if(!b.dead&&b.position.y>H+150){b.dead=true;b.nocrumb=true;dying.push(b)}
+  steerThunder();
+  if(subs.length)subs=subs.filter(sb=>{if(sb.splat||simT-sb.t0>4500||sb.position.y>H+120||sb.position.x<-300||sb.position.x>W+300){Composite.remove(eng.world,sb);if(!sb.splat)puff(sb.position.x,Math.min(sb.position.y,H),sb.area);return false}return true});
   if(ball){
-    if(ball.splat){Composite.remove(eng.world,ball);ball=null}
+    if(ball.splat){Composite.remove(eng.world,ball);ball=null;updTray()}
     else if(!ball.hit&&Math.round(simT/STEP)%2===0)ball.c.trail.push({x:ball.position.x,y:ball.position.y});
   }
   if(boom>=0)megaBoom(boom);
   if(phase==='throw'&&busy&&!won&&!hold&&simT>=pauseT){
-    const t=simT-throwT,out=!ball||ball.position.x<-300||ball.position.x>W+300||ball.position.y>H+120;
+    const t=simT-throwT,out=(!ball||ball.position.x<-300||ball.position.x>W+300||ball.position.y>H+120)&&!subs.length;
     let moving=false;
     if(t>1600&&!out)for(const b of Composite.allBodies(eng.world))if(!b.isStatic&&!b.isSleeping&&b.speed>.3){moving=true;break}
-    if(out||(t>1600&&!moving)||t>8000)endTurn();
+    if(out||(t>1600&&!moving)||t>(ball&&ball.thunder||subs.length?11000:8000))endTurn();
   }
 }
 
@@ -735,11 +783,16 @@ function updTray(){
     tray.innerHTML=LV.parts.map(id=>SHM[id]).map(s=>`<button class="tool" data-s="${s.id}" aria-label="${s.ice?'Eisblock':'Schneeblock'}, kostet ${s.cost} Schnee" ${s.cost>q.snow?'disabled':''}>${shapeIcon(s)}<span class="c">${FLAKE}${s.cost}</span></button>`).join('')
       +`<button class="tool sm" id="undo" aria-label="Rückgängig" ${hist.length?'':'disabled'}>${UNDO}</button><button class="go" id="done">${CHECK}Fertig</button>`
       +(FINE?'<div class="keys"><kbd>Enter</kbd> fertig</div>':'');
+  }else if(phase==='throw'&&q&&!q.ai&&!won&&ball&&ball.thunder&&!ball.splat){
+    // in flight: choose what the thunder ball shoots, Space fires
+    tray.style.setProperty('--pc',act(cur).col.main);
+    tray.innerHTML=[2,3].map(i=>`<button class="tool ${(q.sub||2)===i?'on':''} ${i===3?'mega':''}" data-sub="${i}" aria-label="${i===3?'Superschneeball schießen':'großen Schneeball schießen'}"><svg viewBox="0 0 48 48" class="ic"><circle cx="24" cy="24" r="${i===3?19:17}"/>${i===3?'<path d="M24 12v24M13.6 18l20.8 12M13.6 30l20.8-12" class="mk"/>':''}</svg><span class="c">${i===3?100:10}er</span></button>`).join('')
+      +`<div class="keys thunder">${BOLT}<kbd>Leertaste</kbd> schießen · noch <b>${ball.shots}</b>${FINE?' · <kbd>3</kbd> 10er <kbd>4</kbd> 100er':''}</div>`;
   }else if(phase==='throw'&&q&&!q.ai&&!won){
     tray.style.setProperty('--pc',act(cur).col.main);
-    tray.innerHTML=BALLS.map((b,i)=>b.mega&&!megaOK()?'':`<button class="tool ${i===sel?'on':''} ${b.mega?'mega':''}" data-b="${i}" aria-label="${b.mega?'Superschneeball, macht die ganze Burg kaputt':'Schneeball Größe '+(i+1)}" ${b.cost>q.snow||busy?'disabled':''}><svg viewBox="0 0 48 48" class="ic"><circle cx="24" cy="24" r="${b.mega?19:6+i*5.5}"/>${b.mega?'<path d="M24 12v24M13.6 18l20.8 12M13.6 30l20.8-12" class="mk"/>':''}</svg><span class="c">${FLAKE}${b.cost}</span></button>`).join('')
+    tray.innerHTML=BALLS.map((b,i)=>b.team&&!megaOK()?'':`<button class="tool ${i===sel?'on':''} ${b.mega?'mega':''} ${b.thunder?'thunder':''}" data-b="${i}" aria-label="${b.mega?'Superschneeball, macht die ganze Burg kaputt':b.thunder?'Donnerball, macht die Burg kaputt und trifft ein Gesicht':'Schneeball Größe '+(i+1)}" ${b.cost>q.snow||busy?'disabled':''}>${b.thunder?BOLTBALL:`<svg viewBox="0 0 48 48" class="ic"><circle cx="24" cy="24" r="${b.mega?19:6+i*5.5}"/>${b.mega?'<path d="M24 12v24M13.6 18l20.8 12M13.6 30l20.8-12" class="mk"/>':''}</svg>`}<span class="c">${FLAKE}${b.cost}</span></button>`).join('')
       +`<button class="tool sm dig" id="dig" aria-label="Schnee schaufeln statt werfen" ${busy?'disabled':''}>${SHOVEL}<span class="c">+${DIG}</span></button>`
-      +(FINE?'<div class="keys"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> zielen <kbd>Leertaste</kbd> werfen'+(megaOK()?' <kbd>4</kbd> Super':'')+'</div>':'');
+      +(FINE?'<div class="keys"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> zielen <kbd>Leertaste</kbd> werfen'+(megaOK()?' <kbd>4</kbd> Super <kbd>5</kbd> Donner':'')+'</div>':'');
   }else tray.innerHTML='';
 }
 let bT=0;
@@ -781,6 +834,8 @@ tray.addEventListener('click',e=>{
   if(e.target.closest('#done')){if(phase==='build'&&!P[cur].ai&&!drag){sfx.pop();finishBuild()}return}
   if(e.target.closest('#undo')){undo();return}
   if(e.target.closest('#dig')){if(human())dig();return}
+  const sbt=e.target.closest('[data-sub]');
+  if(sbt){if(P[cur]&&!P[cur].ai){P[cur].sub=+sbt.dataset.sub;sfx.pop();updTray()}return}
   const bb=e.target.closest('[data-b]');
   if(bb&&!bb.disabled){sel=P[cur].sel=+bb.dataset.b;sfx.pop();updTray()}
 });
@@ -827,6 +882,10 @@ addEventListener('keydown',e=>{
     if(!human())return;A();KEYS[k]=true;kbUsed=true;
     if(!aim||(!aim.kb&&aim.sx==null))aim=kbAim(act(cur));
     else if(aim.sx!=null)return;
+  }else if(k===' '&&phase==='throw'&&!won&&ball&&ball.thunder&&P[cur]&&!P[cur].ai){
+    if(!e.repeat){A();shootSub()}
+  }else if((k==='3'||k==='4')&&phase==='throw'&&!won&&ball&&ball.thunder&&P[cur]&&!P[cur].ai){
+    P[cur].sub=k==='4'?3:2;sfx.pop();updTray();
   }else if(k===' '){
     if(e.repeat||!human())return;A();kbUsed=true;
     if(aim&&aim.kb){if(Math.hypot(aim.vx,aim.vy)>3)throwBall(aim.vx,aim.vy)}
@@ -834,7 +893,9 @@ addEventListener('keydown',e=>{
   }else if(k>='1'&&k<='3'){
     const i=+k-1;if(human()&&BALLS[i].cost<=P[cur].snow){sel=P[cur].sel=i;sfx.pop();updTray()}
   }else if(k==='4'){
-    if(human()&&megaOK()&&BALLS[3].cost<=P[cur].snow){sel=P[cur].sel=3;sfx.pop();updTray()}
+    if(human()&&ballOK(BALLS[3],P[cur])){sel=P[cur].sel=3;sfx.pop();updTray()}
+  }else if(k==='5'){
+    if(human()&&ballOK(BALLS[4],P[cur])){sel=P[cur].sel=4;sfx.pop();updTray()}
   }else if(k==='Enter'){
     if(phase==='build'&&P[cur]&&!P[cur].ai&&!drag){sfx.pop();finishBuild()}
   }else if(k==='Escape'){if(aim&&aim.kb)aim=null}
@@ -870,6 +931,17 @@ function megaBall(x,y,r,T){
   circ(x,y,r*2,g);snowBall(x,y,r);
   ctx.save();ctx.translate(x,y);ctx.rotate(T*2);for(let i=0;i<3;i++){ctx.rotate(Math.PI/3);seg(0,-r*.62,0,r*.62,'#e0a100',4)}ctx.restore();
 }
+function thunderBall(x,y,r,T,hot){
+  const g=ctx.createRadialGradient(x,y,r*.4,x,y,r*2.4);g.addColorStop(0,hot?'rgba(255,230,90,.9)':'rgba(160,140,255,.7)');g.addColorStop(1,'rgba(160,140,255,0)');
+  circ(x,y,r*2.4,g);
+  const b=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);b.addColorStop(0,'#8f80ff');b.addColorStop(1,'#3a2c8c');circ(x,y,r,b,'#ffd23f',2.5);
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(T*9)*.15);ctx.fillStyle='#ffd23f';ctx.strokeStyle='#b07d00';ctx.lineWidth=1.5;
+  const k=r/14;ctx.beginPath();ctx.moveTo(2*k,-11*k);ctx.lineTo(-6*k,2*k);ctx.lineTo(0,2*k);ctx.lineTo(-2*k,11*k);ctx.lineTo(7*k,-2*k);ctx.lineTo(1*k,-2*k);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  // little lightning sparks around it
+  for(let i=0;i<3;i++){const a=T*7+i*2.1,r1=r*1.15,r2=r*(1.6+.3*Math.sin(T*23+i));ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);
+    ctx.lineTo(x+Math.cos(a+.25)*(r1+r2)/2,y+Math.sin(a+.25)*(r1+r2)/2);ctx.lineTo(x+Math.cos(a-.05)*r2,y+Math.sin(a-.05)*r2);ctx.strokeStyle='#ffe066';ctx.lineWidth=2.5;ctx.stroke()}
+}
+function drawBall(bl,T){(bl.thunder?(x,y,r,T)=>thunderBall(x,y,r,T,bl.lock):bl.mega?megaBall:snowBall)(bl.position.x,bl.position.y,bl.r,T)}
 function snowBall(x,y,r){const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d3e8f6');circ(x,y,r,g,'#a9cde6',2)}
 function pine(x,y,s){
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
@@ -1078,7 +1150,7 @@ function drawTrails(){
 }
 function drawHeld(T){
   if(phase!=='throw'||busy||won)return;
-  const h=handPos(act(cur),T);(BALLS[sel].mega?megaBall:snowBall)(h.x,h.y-2,BALLS[sel].r,T);
+  const h=handPos(act(cur),T),bs=BALLS[sel];(bs.thunder?thunderBall:bs.mega?megaBall:snowBall)(h.x,h.y-2,bs.r,T);
 }
 
 /* ---------- hints ---------- */
@@ -1135,7 +1207,8 @@ function frame(now){
   const T=now/1000;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   drawSky();
-  ctx.save();ctx.translate(ox,oy);ctx.scale(sc,sc);
+  const sh=simT-shakeT<450&&!RM?(1-(simT-shakeT)/450)*12:0;
+  ctx.save();ctx.translate(ox+rnd(-sh,sh),oy+rnd(-sh,sh));ctx.scale(sc,sc);
   drawScenery(T);
   if(eng){
     drawInfra(T,false);
@@ -1147,7 +1220,8 @@ function frame(now){
     for(const b of blocks)drawBlock(b,1);
     for(const c of crumbs)drawCrumb(c);
     drawInfra(T,true);
-    if(ball)(ball.mega?megaBall:snowBall)(ball.position.x,ball.position.y,ball.r,T);
+    for(const sb of subs)drawBall(sb,T);
+    if(ball)drawBall(ball,T);
     drawHeld(T);
     if(aim&&phase==='throw'&&P[cur])drawAim();
     if(drag)drawBlock(drag.body,drag.over?.3:.8,true);
@@ -1155,6 +1229,7 @@ function frame(now){
   drawParts(dt/1000);
   ctx.restore();
   drawFlakes(dt,T);
+  if(simT-flashT<350){ctx.fillStyle=`rgba(255,250,200,${.55*(1-(simT-flashT)/350)})`;ctx.fillRect(0,0,cw,ch)}
   drawHints(T);
   requestAnimationFrame(frame);
 }

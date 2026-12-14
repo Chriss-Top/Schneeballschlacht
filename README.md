@@ -30,6 +30,7 @@ Eisteile sind schwerer und viel stabiler, aber rutschig. Die Spielfelder werden 
 - **2 Spieler** – Rot gegen Blau an einem Gerät.
 - **Team** – Rot und Grün zusammen gegen Schneemann und Schneefrau. Jede Seite baut eine gemeinsame Burg mit 30 Schnee extra, abwechselnd wirft immer eine Figur. Wer im Gesicht getroffen wird, scheidet aus. Gewonnen hat, wer **beide** Gegner getroffen hat.
   - **Superschneeball (100 Schnee, nur fürs Team):** Trifft er die Burg der Schneeleute, ist die ganze Burg sofort kaputt – und sie können danach keine neue mehr bauen. Ins Gesicht platscht er nicht, er fliegt einfach durch.
+  - **Donnerball (1 Schnee, nur fürs Team):** Sehr stark. Berührt er die Burg oder irgendetwas auf der Seite der Schneeleute, ist ihre Burg sofort kaputt, und er donnert direkt ins nächste Gesicht. Solange er fliegt, schießt er mit der **Leertaste** bis zu 5 weitere Schneebälle heraus – 10er oder 100er (umschalten mit den Knöpfen oder den Tasten 3 und 4). Die kosten nichts extra.
 
 Der Computer repariert sonst ab und zu kaputte Teile seiner Burg, statt zu werfen.
 
@@ -43,6 +44,8 @@ Ansagen per Sprachausgabe, Ton abschaltbar.
 | Leertaste | werfen |
 | 1 2 3 | Schneeballgröße |
 | 4 | Superschneeball (Team-Modus) |
+| 5 | Donnerball (Team-Modus) |
+| Leertaste im Flug | Donnerball schießt einen 10er oder 100er Schneeball |
 | Esc | Zielen abbrechen |
 | Enter | Bauen fertig |
 | Z / Rücktaste | letzten Block zurücknehmen |
