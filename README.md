@@ -6,15 +6,29 @@ Ein winterliches Browserspiel für Kinder bis ca. 7 Jahre.
 2. **Werfen** – abwechselnd mit der Steinschleuder-Geste (ziehen und loslassen) Schneebälle werfen. Getroffene Blöcke bekommen Risse und zerfallen.
 3. **Treffen** – wer dem Gegner einen Schneeball ins Gesicht wirft, gewinnt die Runde.
 
-Jeder startet mit 100 Schnee. Was beim Bauen übrig bleibt, reicht für größere Schneebälle (mittel 5, groß 10). Kleine Schneebälle sind immer gratis.
+Jeder startet mit 100 Schnee (in späteren Leveln mehr). Was beim Bauen übrig bleibt, reicht für größere Schneebälle (mittel 5, groß 10). Kleine Schneebälle sind immer gratis.
 
 **Neuen Schnee sammeln:** Über der Mitte schweben Schneesterne (+10, goldene +20). Wer sie mit einem Schneeball trifft, bekommt den Schnee. Oder man schaufelt statt zu werfen (Schaufel-Knopf, +8) – dann ist der andere dran.
+
+## Level
+
+Nach der Wahl des Modus sucht man eins von 5 Leveln aus. Jedes Level gibt es in allen Modi; gewonnene Level bekommen einen Stern. Nach einem Sieg geht es mit „Level 2“ usw. direkt weiter.
+
+| Level | Spielfeld | Schnee | Neue Bauteile |
+|---|---|---|---|
+| 1 Schneewiese | flach, kleiner Hügel | 100 | Würfel, Ziegel, großer Block, Säule, Brett, Dach |
+| 2 Hügelland | hoher Hügel mit Zaun, rechte Seite höher | 120 | Kuppel |
+| 3 Skihütte | Hütte mit Schornstein, Tanne, Zaun, Hochplateau | 140 | Schneerolle, Eisblock |
+| 4 Skilift | Tal mit Eisteich, Liftmasten, fahrende Gondel | 160 | Torbogen, Eisbrett |
+| 5 Bergdorf | Sprungschanze, Schlucht mit Brücke, Laterne, Gondel | 180 | Eiswand, T-Träger |
+
+Eisteile sind schwerer und viel stabiler, aber rutschig. Die Spielfelder werden breiter, das Bild zoomt dafür etwas heraus. Hütte, Zaun, Masten und Gondel halten Schneebälle auf – man muss drüber oder drunter durch werfen.
 
 ## Modi
 
 - **1 Spieler** – gegen den Schneemann (wird mit jedem Wurf etwas genauer).
 - **2 Spieler** – Rot gegen Blau an einem Gerät.
-- **Team** – Rot und Grün zusammen gegen Schneemann und Schneefrau. Jede Seite baut eine gemeinsame Burg mit 130 Schnee, abwechselnd wirft immer eine Figur. Wer im Gesicht getroffen wird, scheidet aus. Gewonnen hat, wer **beide** Gegner getroffen hat.
+- **Team** – Rot und Grün zusammen gegen Schneemann und Schneefrau. Jede Seite baut eine gemeinsame Burg mit 30 Schnee extra, abwechselnd wirft immer eine Figur. Wer im Gesicht getroffen wird, scheidet aus. Gewonnen hat, wer **beide** Gegner getroffen hat.
   - **Superschneeball (100 Schnee, nur fürs Team):** Trifft er die Burg der Schneeleute, ist die ganze Burg sofort kaputt – und sie können danach keine neue mehr bauen. Ins Gesicht platscht er nicht, er fliegt einfach durch.
 
 Der Computer repariert sonst ab und zu kaputte Teile seiner Burg, statt zu werfen.
