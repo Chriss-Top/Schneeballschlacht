@@ -428,7 +428,7 @@ function calcMaxV(){
 function newWorld(lay){
   if(eng){Events.off(eng);Engine.clear(eng);}
   eng=Engine.create({enableSleeping:true});eng.positionIterations=10;eng.velocityIterations=8;
-  solid=[];movers=[];simT=0;
+  solid=[];movers=[];simT=0;flashT=shakeT=-9999;
   buildTerrain();
   chars=[];
   lay.forEach((side,s)=>side.forEach(([kind,name,col,dx])=>{
@@ -1352,7 +1352,7 @@ function frame(now){
   const T=now/1000;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   drawSky();
-  const sh=simT-shakeT<450&&!RM?(1-(simT-shakeT)/450)*12:0;
+  const sh=simT>=shakeT&&simT-shakeT<450&&!RM?(1-(simT-shakeT)/450)*12:0;
   ctx.save();ctx.translate(ox+rnd(-sh,sh),oy+rnd(-sh,sh));ctx.scale(sc,sc);
   drawScenery(T);
   if(eng){
@@ -1374,7 +1374,7 @@ function frame(now){
   drawParts(dt/1000);
   ctx.restore();
   drawFlakes(dt,T);
-  if(simT-flashT<350){ctx.fillStyle=`rgba(255,250,200,${.55*(1-(simT-flashT)/350)})`;ctx.fillRect(0,0,cw,ch)}
+  if(simT>=flashT&&simT-flashT<350){ctx.fillStyle=`rgba(255,250,200,${.55*(1-(simT-flashT)/350)})`;ctx.fillRect(0,0,cw,ch)}
   drawHints(T);
   requestAnimationFrame(frame);
 }
