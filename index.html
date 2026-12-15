@@ -204,7 +204,6 @@ const SHM=Object.fromEntries(SH.map(s=>[s.id,s]));
 // the last one is the team-only super snowball: it wrecks the whole snowmen castle but never splats a face
 // thunder ball (team only, costs 1): wrecks the castle, then thunders into a face; Space in flight shoots 10er/100er balls out of it
 const BALLS=[{r:14,cost:0},{r:20,cost:5},{r:28,cost:10},{r:34,cost:100,mega:true,team:true},{r:24,cost:1,thunder:true,team:true}];
-const THUNDERSHOTS=5;
 const megaOK=()=>mode===3&&cur===0;
 const ballOK=(b,q)=>b.cost<=q.snow&&(!b.team||megaOK());
 const COL={
@@ -541,8 +540,8 @@ function steerThunder(){
 // Space while the thunder ball flies: a 10er or 100er ball shoots out of it
 function shootSub(){
   const bl=ball,q=P[cur];
-  if(!bl||!bl.thunder||bl.splat||bl.shots<=0){sfx.nope();return}
-  bl.shots--;
+  if(!bl||!bl.thunder||bl.splat){sfx.nope();return}
+  // unlimited and free: the shots come out of the thunder ball, not from the snow supply
   const bs=BALLS[q.sub||2],v=bl.velocity,l=Math.hypot(v.x,v.y)||1,sp=Math.max(16,l+8);
   const sb=Bodies.circle(bl.position.x+v.x/l*(bl.r+bs.r+4),bl.position.y+v.y/l*(bl.r+bs.r+4),bs.r,{density:.004,restitution:.15,friction:.3,frictionAir:0,label:'ball',
     collisionFilter:{category:CAT.BALL,mask:CAT.G|CAT.B[1-cur]|(bs.mega?0:CAT.C[1-cur])|CAT.STAR}});
@@ -626,7 +625,7 @@ function throwBall(vx,vy){
   const L=launch(c);
   ball=Bodies.circle(L.x,L.y,bs.r,{density:.004,restitution:.15,friction:.3,frictionAir:0,label:'ball',collisionFilter:{category:CAT.BALL,mask:CAT.G|CAT.B[1-p]|(bs.mega?0:CAT.C[1-p])|CAT.STAR}});
   ball.side=p;ball.c=c;ball.r=bs.r;ball.mega=!!bs.mega;if(ball.mega){speak('Superschneeball!');sel=P[p].sel=0}
-  ball.thunder=!!bs.thunder;if(ball.thunder){ball.shots=THUNDERSHOTS;speak('Donnerball!');sfx.zap();if(!P[p].sub)P[p].sub=2}
+  ball.thunder=!!bs.thunder;if(ball.thunder){speak('Donnerball!');sfx.zap();if(!P[p].sub)P[p].sub=2}
   Composite.add(eng.world,ball);Body.setVelocity(ball,{x:vx,y:vy});
   if(!P[p].ai)c.last={vx,vy};
   throwT=simT;busy=true;c.trail=[];c.hint=false;aim=null;c.throwT=simT;
@@ -857,7 +856,7 @@ function updTray(){
     // in flight: choose what the thunder ball shoots, Space fires
     tray.style.setProperty('--pc',act(cur).col.main);
     tray.innerHTML=[2,3].map(i=>`<button class="tool ${(q.sub||2)===i?'on':''} ${i===3?'mega':''}" data-sub="${i}" aria-label="${i===3?'Superschneeball schießen':'großen Schneeball schießen'}"><svg viewBox="0 0 48 48" class="ic"><circle cx="24" cy="24" r="${i===3?19:17}"/>${i===3?'<path d="M24 12v24M13.6 18l20.8 12M13.6 30l20.8-12" class="mk"/>':''}</svg><span class="c">${i===3?100:10}er</span></button>`).join('')
-      +`<div class="keys thunder">${BOLT}<kbd>Leertaste</kbd> schießen · noch <b>${ball.shots}</b>${FINE?' · <kbd>3</kbd> 10er <kbd>4</kbd> 100er':''}</div>`;
+      +`<div class="keys thunder">${BOLT}<kbd>Leertaste</kbd> schießen · <b>gratis</b>${FINE?' · <kbd>3</kbd> 10er <kbd>4</kbd> 100er':''}</div>`;
   }else if(phase==='throw'&&q&&!q.ai&&!won){
     tray.style.setProperty('--pc',act(cur).col.main);
     tray.innerHTML=BALLS.map((b,i)=>b.team&&!megaOK()?'':`<button class="tool ${i===sel?'on':''} ${b.mega?'mega':''} ${b.thunder?'thunder':''}" data-b="${i}" aria-label="${b.mega?'Superschneeball, macht die ganze Burg kaputt':b.thunder?'Donnerball, macht die Burg kaputt und trifft ein Gesicht':'Schneeball Größe '+(i+1)}" ${b.cost>q.snow||busy?'disabled':''}>${b.thunder?BOLTBALL:`<svg viewBox="0 0 48 48" class="ic"><circle cx="24" cy="24" r="${b.mega?19:6+i*5.5}"/>${b.mega?'<path d="M24 12v24M13.6 18l20.8 12M13.6 30l20.8-12" class="mk"/>':''}</svg>`}<span class="c">${FLAKE}${b.cost}</span></button>`).join('')
