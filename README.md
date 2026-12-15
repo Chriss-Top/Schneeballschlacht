@@ -18,11 +18,15 @@ Nach der Wahl des Modus sucht man eins von 5 Leveln aus. Jedes Level gibt es in 
 |---|---|---|---|
 | 1 Schneewiese | flach, kleiner Hügel | 100 | Würfel, Ziegel, großer Block, Säule, Brett, Dach |
 | 2 Hügelland | hoher Hügel mit Zaun, rechte Seite höher | 120 | Kuppel |
-| 3 Skihütte | Hütte mit Schornstein, Tanne, Zaun, Hochplateau | 140 | Schneerolle, Eisblock |
-| 4 Skilift | Tal mit Eisteich, Liftmasten, fahrende Gondel | 160 | Torbogen, Eisbrett |
-| 5 Bergdorf | Sprungschanze, Schlucht mit Brücke, Laterne, Gondel | 180 | Eiswand, T-Träger |
+| 3 Skihütte | Hütte auf dem Hügel, Schneekanone, Eisteich mit Sessellift, Zaun, Wegweiser – breiter, etwas herausgezoomt | 150 | Schneerolle, Eisblock |
+| 4 Skigebiet | hoher Berg mit Bergstation und Funkmast, Gondelbahn, Felsüberhang, Schneekanone | 180 | Torbogen, Eisbrett |
+| 5 Bergdorf | Dorf mit Häusern und Kirchturm, Schlucht mit Fluss und Brücke, Viadukt mit fahrendem Zug, schwebende Felsinseln, Seilbahn, Wachturm – Gegner steht hoch oben | 220 | Eiswand, T-Träger |
 
-Eisteile sind schwerer und viel stabiler, aber rutschig. Die Spielfelder werden breiter, das Bild zoomt dafür etwas heraus. Hütte, Zaun, Masten und Gondel halten Schneebälle auf – man muss drüber oder drunter durch werfen.
+Ab Level 3 werden die Spielfelder deutlich breiter (bis zu doppelt so breit). Wie bei *Worms* sieht man beim Werfen das ganze Feld von weiter weg; beim Bauen zoomt die Kamera auf die eigene Burg.
+
+**Jedes Ziel ist erreichbar:** Zu Beginn jeder Runde rechnet das Spiel für jede Figur und jedes gegnerische Gesicht nach, ob es freie Wurfbahnen gibt, und stellt die maximale Wurfkraft so ein, dass sie sicher reicht (größere Level = stärkere Würfe). Die Schneeburgen zählen dabei nicht mit – die muss man kaputt werfen. Hindernisse aus Holz und Stein (Häuser, Masten, Felsen) halten Schneebälle auf, Gondeln und der Zug fahren und sind nur manchmal im Weg.
+
+Eisteile sind schwerer und viel stabiler, aber rutschig.
 
 ## Modi
 
