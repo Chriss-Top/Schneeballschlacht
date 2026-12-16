@@ -134,7 +134,7 @@ kbd{display:inline-block;min-width:22px;padding:0 5px;margin:0 1px;border-radius
   <div class="card">
     <h1>Schneeballschlacht</h1>
     <p class="sub">Bau eine Schneeburg, wirf Schneebälle und triff das Gesicht! Schneesterne fangen oder schaufeln bringt neuen Schnee.</p>
-    <p class="ver">Version 10</p>
+    <p class="ver">Version 11</p>
     <div class="steps">
       <div><svg viewBox="0 0 70 70"><g fill="#fff" stroke="#7fb2d8" stroke-width="2.5"><rect x="10" y="44" width="24" height="18" rx="3"/><rect x="36" y="44" width="24" height="18" rx="3"/><rect x="23" y="24" width="24" height="18" rx="3"/></g><path d="M35 4v12m-5-5 5 5 5-5" fill="none" stroke="#2f7be0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Bauen</div>
       <div><svg viewBox="0 0 70 70"><g fill="#2f7be0"><circle cx="16" cy="42" r="2.5"/><circle cx="24" cy="30" r="2.5"/><circle cx="34" cy="22" r="2.5"/><circle cx="45" cy="20" r="2.5"/></g><circle cx="58" cy="24" r="8" fill="#fff" stroke="#7fb2d8" stroke-width="2.5"/><circle cx="12" cy="55" r="9" fill="#ffdcbf"/><path d="M3 53a9 9 0 0 1 18 0z" fill="#e5484d"/></svg>Werfen</div>
@@ -544,31 +544,15 @@ function ballHit(bl,o){
   if(o.label==='star'){if(!o.taken){o.taken=true;got.push([o,bl.side])}return true}
   if(bl.mega){if(o.shape&&o.owner!==bl.side&&boom<0&&!bl.splat){boom=o.owner;bl.splat=true}return true}
   if(bl.thunder&&o.shape&&o.owner!==bl.side){if(boom<0&&!bl.lock)boom=o.owner;lockOn(bl);return true}
-  // touching anything on the snowmen's half also blows up their castle and starts the dive
-  if(bl.thunder&&!bl.lock&&onEnemySide(bl)&&o.label!=='head'){if(boom<0&&blocks.some(b=>b.owner!==bl.side))boom=1-bl.side;lockOn(bl);return true}
   if(!won&&o.label==='head'&&o.c.side!==bl.side&&!o.c.out&&!bl.splat){hitChar(bl,o.c);return true}
   if(!bl.hit){bl.hit=true;const v=Math.min(1,bl.speed/18);if(v>.2)((o.label==='infra'||o.label==='mover')?sfx.clank:sfx.thud)(.4+v*.6)}
   return false;
 }
-function onEnemySide(bl){
-  const xs=chars.filter(c=>c.side!==bl.side).map(c=>c.x);
-  return bl.side?bl.position.x<Math.max(W/2,Math.max(...xs)+200):bl.position.x>Math.min(W/2,Math.min(...xs)-200);
-}
-// the thunder ball stops caring about obstacles and heads for the nearest face
+// the thunder ball wrecks the castle and simply flies on along its own path (no steering)
 function lockOn(bl){
   if(bl.lock)return;bl.lock=true;bl.hit=false;
-  bl.collisionFilter.mask=CAT.C[1-bl.side]|CAT.STAR;
-  sfx.zap();flashT=simT;
-}
-function steerThunder(){
-  const bl=ball;if(!bl||!bl.thunder||bl.splat||won)return;
-  const en=alive(1-bl.side);
-  if(!bl.lock){if(!blocks.some(b=>b.owner!==bl.side)&&onEnemySide(bl)&&bl.velocity.y>0)lockOn(bl);else return}
-  if(!en.length)return;
-  const t=en.reduce((m,c)=>Math.hypot(c.head.position.x-bl.position.x,c.head.position.y-bl.position.y)<Math.hypot(m.head.position.x-bl.position.x,m.head.position.y-bl.position.y)?c:m);
-  const dx=t.head.position.x-bl.position.x,dy=t.head.position.y-bl.position.y,l=Math.hypot(dx,dy)||1,v=24;
-  Body.setVelocity(bl,{x:bl.velocity.x*.7+dx/l*v*.3,y:bl.velocity.y*.7+dy/l*v*.3-GSTEP});
-  if(Math.round(simT/STEP)%3===0)parts.push({t:'spark',x:bl.position.x,y:bl.position.y,vx:rnd(-2,2),vy:rnd(-2,2),r:rnd(3,6),g:0,life:0,max:.5,c:'#ffe066'});
+  bl.collisionFilter.mask=CAT.G|CAT.C[1-bl.side]|CAT.STAR;
+  bl.restore=bl.pv;sfx.zap();flashT=simT;
 }
 // Space while the thunder ball flies: a 10er or 100er ball shoots out of it
 function shootSub(){
@@ -829,6 +813,7 @@ function aiTurn(){
 /* ---------- main step ---------- */
 function step(){
   moveMovers();
+  if(ball&&ball.thunder)ball.pv={x:ball.velocity.x,y:ball.velocity.y};
   Engine.update(eng,STEP);simT+=STEP;
   if(got.length){for(const [s,side] of got)collect(s,side);got=[]}
   for(const s of stars)Body.setPosition(s,{x:s.position.x,y:s.by+Math.sin(simT/700+s.ph)*10});
@@ -842,7 +827,7 @@ function step(){
   if(crumbs.length)crumbs=crumbs.filter(c=>{if(simT-c.t0>2200){Composite.remove(eng.world,c);puff(c.position.x,c.position.y,250);return false}return true});
   // blocks that fell into the ravine or off the world disappear
   for(const b of blocks)if(!b.dead&&b.position.y>H+150){b.dead=true;b.nocrumb=true;dying.push(b)}
-  steerThunder();
+  if(ball&&ball.restore){Body.setVelocity(ball,{x:ball.restore.x,y:ball.restore.y+GSTEP});ball.restore=null}
   if(subs.length)subs=subs.filter(sb=>{if(sb.splat||simT-sb.t0>4500||sb.position.y>H+120||sb.position.x<-300||sb.position.x>W+300){Composite.remove(eng.world,sb);if(!sb.splat)puff(sb.position.x,Math.min(sb.position.y,H),sb.area);return false}return true});
   if(ball){
     if(ball.splat){Composite.remove(eng.world,ball);ball=null;updTray()}
