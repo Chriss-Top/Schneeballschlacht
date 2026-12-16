@@ -28,6 +28,17 @@ Ab Level 3 werden die Spielfelder deutlich breiter (bis zu doppelt so breit). Wi
 
 Eisteile sind schwerer und viel stabiler, aber rutschig.
 
+### Superlevel (nur im Team-Modus)
+
+Eine riesige Landschaft, fast dreimal so breit wie Level 1 und weit herausgezoomt: Eisteich, Hügel, Schlucht mit Brücke und Seilbahn, schwebende Felsen, ein Turm, ein Dorf mit Seilbahn. Hier spielen Rot und Grün gegen **fünf** Schneeleute, die in der Landschaft verteilt sind:
+
+- **Schneebaby** auf dem Hügel hinter einer kleinen Steinmauer
+- **Schneeopa** (mit Brille) auf einer schwebenden Felsinsel über der Schlucht
+- **Schneeoma** (mit Brille und Blume) oben auf dem Turm
+- **Schneemann** und **Schneefrau** in ihrer Burg ganz rechts
+
+Gewonnen hat das Team, wenn alle fünf getroffen sind. Jede Seite hat 290 Schnee. Auch hier ist jedes Gesicht von jedem Werfer aus erreichbar (geprüft beim Rundenstart). Nach Level 5 geht es im Team-Modus mit „Superlevel“ weiter.
+
 ## Modi
 
 - **1 Spieler** – gegen den Schneemann (wird mit jedem Wurf etwas genauer).
