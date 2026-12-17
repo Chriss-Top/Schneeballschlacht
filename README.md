@@ -45,7 +45,7 @@ Gewonnen hat das Team, wenn alle fünf getroffen sind. Jede Seite hat 290 Schnee
 - **2 Spieler** – Rot gegen Blau an einem Gerät.
 - **Team** – Rot und Grün zusammen gegen Schneemann und Schneefrau. Jede Seite baut eine gemeinsame Burg mit 30 Schnee extra, abwechselnd wirft immer eine Figur. Wer im Gesicht getroffen wird, scheidet aus. Gewonnen hat, wer **beide** Gegner getroffen hat.
   - **Superschneeball (100 Schnee, nur fürs Team):** Trifft er die Burg der Schneeleute, ist die ganze Burg sofort kaputt – und sie können danach keine neue mehr bauen. Ins Gesicht platscht er nicht, er fliegt einfach durch.
-  - **Donnerball (1 Schnee, nur fürs Team):** Fliegt ganz normal die geworfene Bahn. Berührt er die Burg der Schneeleute, ist sie sofort kaputt, und er fliegt auf seiner Bahn weiter – trifft er dann ein Gesicht, donnert es richtig. Solange er fliegt, schießt er mit der **Leertaste** beliebig viele weitere Schneebälle heraus – 10er oder 100er (umschalten mit den Knöpfen oder den Tasten 3 und 4). Die kosten keinen Schnee.
+  - **Donnerball (1 Schnee, nur fürs Team):** Fliegt ganz normal die geworfene Bahn. Berührt er die Burg der Schneeleute, ist sie sofort kaputt, und er fliegt auf seiner Bahn weiter – trifft er dann ein Gesicht, donnert es richtig. Solange er fliegt, schießt er mit der **Leertaste** (auf dem Tablet: einfach irgendwo aufs Spielfeld **tippen**) beliebig viele weitere Schneebälle heraus – 10er oder 100er (umschalten mit den Knöpfen oder den Tasten 3 und 4). Die kosten keinen Schnee.
 
 Der Computer repariert sonst ab und zu kaputte Teile seiner Burg, statt zu werfen.
 

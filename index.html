@@ -134,7 +134,7 @@ kbd{display:inline-block;min-width:22px;padding:0 5px;margin:0 1px;border-radius
   <div class="card">
     <h1>Schneeballschlacht</h1>
     <p class="sub">Bau eine Schneeburg, wirf Schneebälle und triff das Gesicht! Schneesterne fangen oder schaufeln bringt neuen Schnee.</p>
-    <p class="ver">Version 11</p>
+    <p class="ver">Version 12</p>
     <div class="steps">
       <div><svg viewBox="0 0 70 70"><g fill="#fff" stroke="#7fb2d8" stroke-width="2.5"><rect x="10" y="44" width="24" height="18" rx="3"/><rect x="36" y="44" width="24" height="18" rx="3"/><rect x="23" y="24" width="24" height="18" rx="3"/></g><path d="M35 4v12m-5-5 5 5 5-5" fill="none" stroke="#2f7be0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Bauen</div>
       <div><svg viewBox="0 0 70 70"><g fill="#2f7be0"><circle cx="16" cy="42" r="2.5"/><circle cx="24" cy="30" r="2.5"/><circle cx="34" cy="22" r="2.5"/><circle cx="45" cy="20" r="2.5"/></g><circle cx="58" cy="24" r="8" fill="#fff" stroke="#7fb2d8" stroke-width="2.5"/><circle cx="12" cy="55" r="9" fill="#ffdcbf"/><path d="M3 53a9 9 0 0 1 18 0z" fill="#e5484d"/></svg>Werfen</div>
@@ -879,7 +879,7 @@ function updTray(){
     // in flight: choose what the thunder ball shoots, Space fires
     tray.style.setProperty('--pc',act(cur).col.main);
     tray.innerHTML=[2,3].map(i=>`<button class="tool ${(q.sub||2)===i?'on':''} ${i===3?'mega':''}" data-sub="${i}" aria-label="${i===3?'Superschneeball schießen':'großen Schneeball schießen'}"><svg viewBox="0 0 48 48" class="ic"><circle cx="24" cy="24" r="${i===3?19:17}"/>${i===3?'<path d="M24 12v24M13.6 18l20.8 12M13.6 30l20.8-12" class="mk"/>':''}</svg><span class="c">${i===3?100:10}er</span></button>`).join('')
-      +`<div class="keys thunder">${BOLT}<kbd>Leertaste</kbd> schießen · <b>gratis</b>${FINE?' · <kbd>3</kbd> 10er <kbd>4</kbd> 100er':''}</div>`;
+      +`<div class="keys thunder">${BOLT}${FINE?'<kbd>Leertaste</kbd>':'<b>Tippen</b>'} = schießen · <b>gratis</b>${FINE?' · <kbd>3</kbd> 10er <kbd>4</kbd> 100er':''}</div>`;
   }else if(phase==='throw'&&q&&!q.ai&&!won){
     tray.style.setProperty('--pc',act(cur).col.main);
     tray.innerHTML=BALLS.map((b,i)=>b.team&&!megaOK()?'':`<button class="tool ${i===sel?'on':''} ${b.mega?'mega':''} ${b.thunder?'thunder':''}" data-b="${i}" aria-label="${b.mega?'Superschneeball, macht die ganze Burg kaputt':b.thunder?'Donnerball, macht die Burg kaputt und trifft ein Gesicht':'Schneeball Größe '+(i+1)}" ${b.cost>q.snow||busy?'disabled':''}>${b.thunder?BOLTBALL:`<svg viewBox="0 0 48 48" class="ic"><circle cx="24" cy="24" r="${b.mega?19:6+i*5.5}"/>${b.mega?'<path d="M24 12v24M13.6 18l20.8 12M13.6 30l20.8-12" class="mk"/>':''}</svg>`}<span class="c">${FLAKE}${b.cost}</span></button>`).join('')
@@ -935,6 +935,8 @@ cv.addEventListener('pointerdown',e=>{
   A();
   if(!eng)return;
   const q=P[cur];if(!q||q.ai)return;
+  // tablet: tapping anywhere on the playfield fires a shot out of the flying thunder ball
+  if(phase==='throw'&&!won&&ball&&ball.thunder&&!ball.splat){e.preventDefault();shootSub();return}
   if(phase==='build'&&!drag){
     const w=toW(e),hit=Query.point(blocks.filter(b=>b.owner===cur),w)[0];
     if(hit){
