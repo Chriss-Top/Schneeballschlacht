@@ -77,6 +77,12 @@ Einmalig einschalten: im Repository unter **Settings → Pages** bei *Source* �
 
 https://chriss-top.github.io/Schneeballschlacht/
 
+## Vollbild
+
+Auf Tablets und Handys schaltet das Spiel automatisch ins Vollbild, sobald man einen Spielmodus antippt (und dreht sich – wo der Browser es erlaubt – ins Querformat). Mit dem Knopf mit den vier Ecken (im Menü oben rechts, im Spiel neben dem Ton-Knopf) kann man das Vollbild jederzeit an- und ausschalten. Wer es selbst ausschaltet, bleibt bis zum Neuladen ohne Vollbild. Am Computer geht es nur über den Knopf.
+
+Auf dem iPhone kann Safari keine Webseiten ins Vollbild schalten, dort fehlt der Knopf. Dort und auf dem iPad gilt: Über „Zum Home-Bildschirm“ (siehe unten) startet das Spiel immer ohne Browserleiste.
+
 ## Auf dem Tablet wie eine App
 
 - **iPad (Safari):** Seite öffnen → Teilen-Symbol → „Zum Home-Bildschirm“.
